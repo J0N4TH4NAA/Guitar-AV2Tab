@@ -1,0 +1,13 @@
+# Environment for models/*.py (kept apart from requirements.txt: torch is large).
+#   /Library/Frameworks/Python.framework/Versions/3.12/bin/python3 -m venv .venv-models
+#   .venv-models/bin/pip install -r models/requirements.txt
+# Versions fit an Intel Mac (x86_64): torch 2.2.2 is the last torch with x86_64 macOS
+# wheels, and it needs NumPy 1.x, so librosa/scipy stay on releases that support NumPy 1.26.
+torch==2.2.2
+numpy==1.26.4
+scipy==1.14.1
+librosa==0.10.2.post1
+llvmlite==0.45.1
+numba==0.62.1
+huggingface-hub
+piano-transcription-inference @ git+https://github.com/xavriley/piano_transcription_inference.git

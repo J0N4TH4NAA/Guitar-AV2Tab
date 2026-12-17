@@ -1,0 +1,16 @@
+# Environment for vision/ (kept apart from requirements.txt: torch and YOLO are large).
+#   /Library/Frameworks/Python.framework/Versions/3.12/bin/python3 -m venv .venv-vision
+#   .venv-vision/bin/pip install -r vision/requirements.txt
+# Weights: models/fretboard_segmentation.pt (from the teammate's vision_module, not in git).
+# The hand model (RTMPose-m, ~50 MB) downloads on first use into ~/.cache/rtmlib.
+# Versions fit an Intel Mac (x86_64): torch 2.2.2 is the last torch with x86_64 macOS wheels
+# and needs NumPy 1.x; OpenCV 4.10 is the last that installs with NumPy 1.x here.
+torch==2.2.2
+torchvision==0.17.2
+numpy<2
+opencv-python<4.11
+opencv-contrib-python<4.11   # needed by rtmlib; pinned so pip does not try to build a newer one
+ultralytics==8.4.237         # the version the fretboard model was trained with
+rtmlib                       # RTMPose hand keypoints
+onnxruntime
+scipy

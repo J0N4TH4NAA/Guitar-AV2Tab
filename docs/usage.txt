@@ -1,0 +1,30 @@
+python3 pipeline/download.py "<video or playlist URL>"        # Step 1 -> input/<song>/video.mp4 + info.json + audio.webm
+python3 pipeline/download.py --audio [input/<song>]           #        audio only, for songs already downloaded (all if none given)
+python3 pipeline/run_pipeline.py                              # Steps 2-6 for every song in input/
+
+# or step by step (each takes input/<song>, output/<song> or a song name; --all = every song)
+python3 pipeline/extract_timestamps.py input/<song> --debug   # Step 2 -> input/<song>/timestamps.json/.csv, strip.npz
+python3 pipeline/cut_sections.py input/<song>                 # Step 3 -> input/<song>/clips/sec###.mp4 (full frame + audio)
+python3 pipeline/cut_sections.py input/<song> --crop-guitar   #        -> input/<song>/clips_guitar/sec###.mp4 (model input)
+python3 pipeline/cut_sections.py input/<song> --audio         #        -> input/<song>/clips_audio/sec###.wav (model input)
+python3 pipeline/extract_labels.py input/<song> --debug       # Step 4 -> output/<song>/labels.json + labels.jams
+python3 pipeline/render_labels.py output/<song> [--clips]     # Step 5 -> output/<song>/labels.pdf
+python3 pipeline/sync_labels.py input/<song>                  # Step 6 -> output/<song>/labels_synced.json/.jams (label times on the audio's clock)
+
+python3 pipeline/teach_glyphs.py input/<song>                 # uncertain glyphs -> input/<song>/debug/glyphs/sheet.png + glyphs.json
+python3 pipeline/teach_glyphs.py input/<song> --apply         # after filling in "label" in glyphs.json: add them to the templates
+
+python3 pipeline/inspect_frames.py input/<song> --every 5     # look at frames of a new video (input/<song>/debug/frames/)
+python3 pipeline/cut_sections.py input/<song> --full-audio    #        -> input/<song>/audio_full.wav (whole song, synced; whole-song model input)
+
+# models (models/README.md for setup, MODEL.md for how it works) -> predicted/<model>/<song>/labels.json/.jams/.pdf + compare.html
+python3 prediction/model.py <model> <song> [--force]
+                                                     # the model hears input/<song>/audio_full.wav
+python3 prediction/model.py <model> <song> --techniques       # + playing techniques -> predicted/<model>_tech/<song>/ (TECHNIQUES.md)
+python3 prediction/model.py <model> <song> --techniques --vision   # + strings/frets from the video -> predicted/<model>_tech_vision/<song>/ (VISION.md; setup vision/requirements.txt)
+python3 prediction/train_techniques.py [<model>]              # train the technique classifiers -> models/techniques.pkl
+python3 prediction/train_techniques.py --test <song> <song>   # keep these songs out of training, score them once at the end
+python3 prediction/tune_techniques.py <model>                 # tune the old technique rules (used only without classifiers)
+python3 prediction/model.py <model> --all
+python3 prediction/model.py <model> <song> --midi file.mid    # use a MIDI file as the model's notes
+python3 prediction/compare_model.py <model>[_tech][_vision] <song>   # only redo the reports (+ predicted/index.html)

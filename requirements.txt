@@ -1,0 +1,19 @@
+# Main environment (Python 3.12): pipeline/, prediction/, tabtools/
+#   pip install -r requirements.txt
+# The networks in models/ (guitar_gaps, guitar_fl) need torch and run in their own
+# environment, .venv-models: see models/requirements.txt and models/README.md.
+# prediction/model.py starts them there, so they are not needed here.
+
+# pipeline: video -> labels
+yt-dlp                 # download the videos (pipeline/download.py)
+opencv-python          # reading video frames
+numpy
+easyocr                # bar numbers (timestamps)
+rapidocr_onnxruntime   # chord and section names (labels)
+jams                   # label file in GuitarSet layout
+matplotlib             # label PDFs
+imageio-ffmpeg         # bundled ffmpeg binary (a system ffmpeg on PATH is used first if present)
+pillow                 # teach_glyphs.py --font-digits (draws the tab font)
+
+# prediction: techniques classifiers (prediction/train_techniques.py, model.py --techniques)
+scikit-learn==1.8.0    # models/techniques.pkl was saved with 1.8.0; another version may not load it
